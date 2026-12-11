@@ -204,6 +204,9 @@ jobs:
 
   # Generate summary and compare with baseline
   summary:
+    permissions:
+      contents: read
+      actions: read
     needs: [setup, loadtest]
     runs-on: ubuntu-latest
     if: always() && needs.setup.result == 'success'
