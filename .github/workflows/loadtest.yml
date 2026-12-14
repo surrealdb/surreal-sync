@@ -59,16 +59,22 @@ jobs:
     steps:
       - name: Set inputs
         id: set-inputs
+        env:
+          DISPATCH_PRESET: ${{ inputs.preset }}
+          DISPATCH_TIMEOUT: ${{ inputs.timeout }}
+          DISPATCH_SOURCES: ${{ inputs.sources }}
+          DISPATCH_SURREALDB_IMAGES: ${{ inputs.surrealdb_images }}
+          DISPATCH_ROW_COUNT: ${{ inputs.row_count }}
         run: |
           # Set defaults based on event type
           if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
-            echo "preset=${{ inputs.preset }}" >> $GITHUB_OUTPUT
-            echo "timeout=${{ inputs.timeout }}" >> $GITHUB_OUTPUT
-            SOURCES="${{ inputs.sources }}"
-            SURREALDB_IMAGES="${{ inputs.surrealdb_images }}"
+            echo "preset=$DISPATCH_PRESET" >> $GITHUB_OUTPUT
+            echo "timeout=$DISPATCH_TIMEOUT" >> $GITHUB_OUTPUT
+            SOURCES="$DISPATCH_SOURCES"
+            SURREALDB_IMAGES="$DISPATCH_SURREALDB_IMAGES"
             # Only set row_count if explicitly provided
-            if [ -n "${{ inputs.row_count }}" ]; then
-              echo "row_count=${{ inputs.row_count }}" >> $GITHUB_OUTPUT
+            if [ -n "$DISPATCH_ROW_COUNT" ]; then
+              echo "row_count=$DISPATCH_ROW_COUNT" >> $GITHUB_OUTPUT
             fi
           else
             echo "preset=small" >> $GITHUB_OUTPUT
@@ -204,6 +210,9 @@ jobs:
 
   # Generate summary and compare with baseline
   summary:
+    permissions:
+      contents: read
+      actions: read
     needs: [setup, loadtest]
     runs-on: ubuntu-latest
     if: always() && needs.setup.result == 'success'
